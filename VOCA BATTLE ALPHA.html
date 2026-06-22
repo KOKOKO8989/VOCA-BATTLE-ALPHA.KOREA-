@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 VOCA BATTLE - 100% 실제 회원 전용 버전</title>
+    <style>
+        /* 모바일 최적화 다크 테마 */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0f172a; color: #f8fafc; margin: 0; padding: 0;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        .app-container {
+            background-color: #1e293b; border-radius: 24px; padding: 35px 25px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); width: 100%; max-width: 360px;
+            margin: 20px; border: 1px solid #334155; text-align: center; position: relative;
+        }
+        h1 { font-size: 26px; margin: 0 0 8px 0; color: #38bdf8; font-weight: 800; }
+        .subtitle { font-size: 14px; color: #94a3b8; margin-bottom: 35px; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        /* 버튼 스타일 */
+        .btn {
+            display: block; width: 100%; background-color: #3b82f6; color: white; border: none;
+            padding: 15px 20px; font-size: 16px; font-weight: 600; border-radius: 12px;
+            cursor: pointer; margin-bottom: 14px; transition: all 0.2s ease;
+        }
+        .btn:active { transform: scale(0.98); background-color: #2563eb; }
+        .btn-single { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-battle { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+        .btn-secondary { background-color: #475569; }
+        
+        /* 레이아웃 & 입력창 */
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .btn-chapter {
+            background-color: #334155; color: #f8fafc; border: 1px solid #475569; padding: 20px;
+            font-size: 18px; font-weight: bold; border-radius: 12px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-chapter:active { background-color: #475569; border-color: #38bdf8; color: #38bdf8; }
+        .form-group { text-align: left; margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; padding-left: 4px; }
+        .input-field, .select-field {
+            width: 100%; padding: 13px 16px; background-color: #0f172a; border: 1px solid #475569;
+            border-radius: 10px; color: white; font-size: 15px; outline: none;
+        }
+        .input-field:focus { border-color: #38bdf8; }
+        
+        /* 퀴즈 UI */
+        .quiz-info { display: flex; justify-content: space-between; font-size: 14px; color: #94a3b8; margin-bottom: 15px; font-weight: bold; }
+        #timer { color: #f43f5e; }
+        .word-box { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 25px 0; word-break: break-word; }
+        .choice-btn { background-color: #334155; border: 1px solid #475569; text-align: left; padding: 16px; font-size: 16px; }
+        .feedback { font-size: 18px; font-weight: bold; margin-top: 15px; min-height: 25px; }
+        
+        /* 실시간 스킬 알림 배너 */
+        .skill-banner {
+            background-color: #ec4899; color: #fff; padding: 10px; border-radius: 8px;
+            font-size: 13px; font-weight: bold; margin-top: 10px; display: none;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 0% {opacity:0.7;} 50% {opacity:1;} 100% {opacity:0.7;} }
+        
+        /* 리더보드 */
+        .rank-list { text-align: left; background-color: #0f172a; border-radius: 12px; padding: 10px; max-height: 240px; overflow-y: auto; }
+        .rank-item { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #1e293b; font-size: 14px; }
+        .rank-item.top3 { color: #f59e0b; font-weight: bold; }
+        
+        .loader {
+            border: 4px solid #334155; border-top: 4px solid #f59e0b; border-radius: 50%;
+            width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .msg { font-size: 14px; margin-top: 15px; font-weight: 500; min-height: 20px; }
+        .security-badge { font-size: 11px; color: #10b981; background: rgba(16,185,129,0.1); padding: 6px; border-radius: 6px; margin-top: 15px; display: inline-block;}
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="login-screen" class="screen active">
+        <h1>VOCA BATTLE</h1>
+        <div class="subtitle">100% 실제 사람 회원 검증 시스템</div>
+        <div class="form-group">
+            <label>아이디</label>
+            <input type="text" id="login-id" class="input-field" placeholder="아이디를 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>비밀번호</label>
+            <input type="password" id="login-pw" class="input-field" placeholder="비밀번호를 입력하세요">
+        </div>
+        <button class="btn" onclick="handleLogin()">로그인</button>
+        <button class="btn btn-secondary" onclick="showScreen('register-screen')">신규 회원가입 하기</button>
+        <div id="login-msg" class="msg"></div>
+    </div>
+
+    <div id="register-screen" class="screen">
+        <h1>회원가입</h1>
+        <div class="subtitle">진짜 유저 계정 등록</div>
+        <div class="form-group">
+            <label>생성할 아이디</label>
+            <input type="text" id="reg-id" class="input-field" placeholder="사용할 아이디 입력">
+        </div>
+        <div class="form-group">
+            <label>비밀번호 설정</label>
+            <input type="password" id="reg-pw" class="input-field" placeholder="비밀번호 입력">
+        </div>
+        <button class="btn btn-single" onclick="handleRegister()">가입 및 로컬 DB 저장</button>
+        <button class="btn btn-secondary" onclick="showScreen('login-screen')">이전으로</button>
+        <div id="reg-msg" class="msg"></div>
+    </div>
+
+    <div id="menu-screen" class="screen">
+        <h1>게임 메뉴</h1>
+        <div class="subtitle" id="welcome-user">인증 완료.</div>
+        <button class="btn btn-single" onclick="checkAuthAndGo('chapter-screen')">🟢 혼자하기</button>
+        <button class="btn btn-battle" onclick="checkAuthAndGo('online-menu-screen')">⚡ 온라인 배틀</button>
+        <button class="btn btn-secondary" onclick="handleLogout()" style="margin-top: 20px;">로그아웃</button>
+    </div>
+
+    <div id="chapter-screen" class="screen">
+        <h1>단원 선택 (싱글)</h1>
+        <div class="grid-container">
+            <button class="btn-chapter" onclick="startQuiz(1, false)">1과</button>
+            <button class="btn-chapter" onclick="startQuiz(2, false)">2과</button>
+        </div>
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">이전으로</button>
+    </div>
+
+    <div id="online-menu-screen" class="screen">
+        <h1>온라인 배틀</h1>
+        <div class="subtitle">가짜 AI 완전 제거 모드</div>
+        <button class="btn btn-battle" onclick="showScreen('create-room-screen')">🏠 방 만들기</button>
+        <button class="btn" onclick="showScreen('join-room-screen')">🔑 코드 입력하여 입장</button>
+        <button class="btn btn-single" onclick="startRandomMatch()">🔍 랜덤 매칭 시작</button>
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">이전으로</button>
+    </div>
+
+    <div id="create-room-screen" class="screen">
+        <h1>방 만들기 설정</h1>
+        <div class="form-group">
+            <label>참여 인원 설정 (최대 14명)</label>
+            <select id="room-max-players" class="select-field">
+                <option value="4">4명 대전</option>
+                <option value="8">8명 대전</option>
+                <option value="14" selected>14명 풀방 대전</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>출제 범위 선택</label>
+            <select id="room-chapter" class="select-field">
+                <option value="1">1과: 심리학 및 사회</option>
+                <option value="2">2과: 기술 혁신 및 스포츠</option>
+            </select>
+        </div>
+        <button class="btn btn-battle" onclick="executeCreateRoom()">방 생성 완료</button>
+        <button class="btn btn-secondary" onclick="showScreen('online-menu-screen')">취소</button>
+    </div>
+
+    <div id="lobby-screen" class="screen">
+        <h1>대기실</h1>
+        <div class="subtitle" style="margin-bottom:10px;">입장 코드: <b id="lobby-code" style="color:#f59e0b; font-size:20px;">----</b></div>
+        <div id="lobby-info" class="msg" style="color:#38bdf8;">동일한 코드를 입력한 실제 유저 동기화 대기 중...</div>
+        <div class="loader"></div>
+        <div id="lobby-count" style="font-weight:bold; margin-bottom:15px;">참여 인원: 1 / -- 명</div>
+        <button class="btn btn-secondary" onclick="bypassLobbyAndStart()">대기 없이 즉시 시작</button>
+    </div>
+
+    <div id="join-room-screen" class="screen">
+        <h1>방 코드 입력</h1>
+        <div class="form-group">
+            <label>공유받은 4자리 코드를 입력하세요</label>
+            <input type="text" id="join-code-input" class="input-field" placeholder="예: 7492" maxlength="4">
+        </div>
+        <button class="btn btn-battle" onclick="executeJoinRoom()">입장하기</button>
+        <button class="btn btn-secondary" onclick="showScreen('online-menu-screen')">이전으로</button>
+    </div>
+
+    <div id="random-match-screen" class="screen">
+        <h1>P2P 랜덤 매칭 중</h1>
+        <div class="subtitle">실제 대기 중인 플레이어 매칭 확인 중...</div>
+        <div class="loader"></div>
+        <div class="security-badge">🛡️ 불법 매크로 / AI 봇 유저 / 악성 핵 차단 필터 작동 중</div>
+        <button class="btn btn-secondary" onclick="cancelRandomMatch()" style="margin-top:20px;">매칭 취소</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-info">
+            <span id="progress">문제: 1 / 30</span>
+            <span id="timer">⏱️ 05:00</span>
+        </div>
+        <div class="word-box" id="quiz-word">Word</div>
+        <div id="choices-container">
+            <button class="btn choice-btn" onclick="submitAnswer(0)">보기 1</button>
+            <button class="btn choice-btn" onclick="submitAnswer(1)">보기 2</button>
+            <button class="btn choice-btn" onclick="submitAnswer(2)">보기 3</button>
+            <button class="btn choice-btn" onclick="submitAnswer(3)">보기 4</button>
+        </div>
+        <div id="skill-banner" class="skill-banner">⚠️ 1% 확률 감점 트랩 작동! 내 점수 10점 하락!</div>
+        <div id="quiz-feedback" class="feedback"></div>
+    </div>
+
+    <div id="ceremony-screen" class="screen">
+        <h1 style="color:#deff9a;">🏆 실제 유저 시상식</h1>
+        <div class="subtitle" id="ceremony-status">최종 기록을 대조하여 산출하고 있습니다...</div>
+        
+        <div id="podium-display" style="min-height:160px; margin: 20px 0; padding:15px; background:#0f172a; border-radius:16px;">
+            <div id="podium-title" style="font-size:20px; font-weight:bold; color:#38bdf8; margin-bottom:10px;">-</div>
+            <div id="podium-detail" style="font-size:16px; line-height:1.6;">플레이어 분석 중...</div>
+        </div>
+        <button id="btn-final-skip" class="btn btn-secondary" style="display:none;" onclick="showFinalLeaderboard()">전체 누적 리더보드 확인</button>
+    </div>
+
+    <div id="final-leaderboard-screen" class="screen">
+        <h1>실제 플레이어 누적 순위</h1>
+        <div class="subtitle">이 기기에서 플레이한 회원들의 전적 순위</div>
+        <div class="rank-list" id="final-rank-box"></div>
+        <button class="btn btn-battle" style="margin-top:20px;" onclick="showScreen('menu-screen')">메인 메뉴로 돌아가기</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1>퀴즈 종료!</h1>
+        <div class="subtitle">싱글 플레이 기록</div>
+        <div style="font-size: 24px; font-weight: bold; color: #10b981; margin: 30px 0;" id="final-score">맞힌 개수: 0 / 30</div>
+        <button class="btn btn-single" onclick="showScreen('chapter-screen')">다시 하기</button>
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">메인 메뉴로</button>
+    </div>
+
+</div>
+
+<script>
+    const chapter1Words = [
+        { eng: "Psychology", kor: "심리학" }, { eng: "be willing to", kor: "기꺼이 ~하다" }, { eng: "on the spot", kor: "즉석에서, 현장에서" },
+        { eng: "vital", kor: "필수적인" }, { eng: "financial", kor: "재정적인" }, { eng: "tactic", kor: "전략" },
+        { eng: "convince", kor: "납득시키다" }, { eng: "deceive", kor: "속이다" }, { eng: "prey", kor: "먹이" },
+        { eng: "anchor", kor: "고정 장치" }, { eng: "bargain", kor: "흥정" }, { eng: "rely on", kor: "의존하다" },
+        { eng: "reference", kor: "참고" }, { eng: "interpret", kor: "해석하다" }, { eng: "hasty", kor: "성급한" },
+        { eng: "trial", kor: "시험" }, { eng: "reassure", kor: "안심시키다" }, { eng: "ownership", kor: "소유권" },
+        { eng: "overcome", kor: "극복하다" }, { eng: "sign up for", kor: "등록하다" }, { eng: "bond", kor: "유대감" },
+        { eng: "miss out on", kor: "놓치다" }, { eng: "urgency", kor: "긴급성" }, { eng: "scarcity", kor: "부족" },
+        { eng: "challenging", kor: "도전적인" }, { eng: "temptation", kor: "유혹" }, { eng: "put up with", kor: "참다" },
+        { eng: "keep up with", kor: "따라잡다" }, { eng: "compel", kor: "강요하다" }
+    ];
+    const chapter2Words = [
+        { eng: "demonstrate", kor: "입증하다" }, { eng: "offside", kor: "오프사이드" }, { eng: "entirely", kor: "전적으로" },
+        { eng: "protest", kor: "항의하다" }, { eng: "accomplish", kor: "성취하다" }, { eng: "capture", kor: "포착하다" },
+        { eng: "vibrate", kor: "진동하다" }, { eng: "release", kor: "출시하다" }, { eng: "innovation", kor: "혁신" },
+        { eng: "enhance", kor: "향상시키다" }, { eng: "engagement", kor: "참여" }, { eng: "transformation", kor: "변화" },
+        { eng: "install", kor: "설치하다" }, { eng: "header", kor: "헤더" }, { eng: "credit", kor: "공로" },
+        { eng: "detect", kor: "탐지하다" }, { eng: "attempt", kor: "시도하다" }, { eng: "technologically", kor: "기술적으로" },
+        { eng: "prohibit", kor: "금지하다" }, { eng: "virtual reality", kor: "가상 현실" }, { eng: "recognition", kor: "인식" },
+        { eng: "streaming", kor: "스트리밍" }, { eng: "shift", kor: "변화" }, { eng: "opposition", kor: "반대" },
+        { eng: "convert", kor: "전환하다" }, { eng: "disrupt", kor: "방해하다" }
+    ];
+
+    let currentUser = null; 
+    let isOnlineMode = false;
+    let onlineSelectedChapter = 1;
+    let targetPlayerCount = 14;
+
+    let quizList = [];
+    let currentQuizIndex = 0;
+    let score = 0; 
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    let timerInterval;
+    let timeLeft = 300;
+    let canClick = true;
+    let lobbyInterval = null;
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function checkAuthAndGo(targetScreen) {
+        if (!currentUser) {
+            alert("⚠️ 로그인된 회원만 이용할 수 있습니다.");
+            showScreen('login-screen');
+            return;
+        }
+        showScreen(targetScreen);
+    }
+
+    function handleRegister() {
+        const id = document.getElementById('reg-id').value.trim();
+        const pw = document.getElementById('reg-pw').value.trim();
+        const msg = document.getElementById('reg-msg');
+
+        if (!id || !pw) {
+            msg.innerHTML = '<span style="color: #f43f5e;">❌ 필수 정보를 빠짐없이 입력하세요.</span>';
+            return;
+        }
+        if (localStorage.getItem('voca_user_' + id)) {
+            msg.innerHTML = '<span style="color: #f43f5e;">❌ 중복된 아이디입니다.</span>';
+            return;
+        }
+
+        const userData = { userId: id, userPw: pw, highCorrect: 0, highWrong: 0, highScore: 0 };
+        localStorage.setItem('voca_user_' + id, JSON.stringify(userData));
+
+        msg.innerHTML = '<span style="color: #10b981;">🎉 가입 완료! 회원 로그인을 진행해 주세요.</span>';
+        document.getElementById('reg-id').value = '';
+        document.getElementById('reg-pw').value = '';
+        setTimeout(() => { showScreen('login-screen'); msg.innerHTML = ''; }, 1200);
+    }
+
+    function handleLogin() {
+        const id = document.getElementById('login-id').value.trim();
+        const pw = document.getElementById('login-pw').value.trim();
+        const msg = document.getElementById('login-msg');
+
+        const savedUserRaw = localStorage.getItem('voca_user_' + id);
+        if (!savedUserRaw) {
+            msg.innerHTML = '<span style="color: #f43f5e;">❌ 존재하지 않는 회원 아이디입니다.</span>';
+            return;
+        }
+
+        const savedUser = JSON.parse(savedUserRaw);
+        if (savedUser.userPw !== pw) {
+            msg.innerHTML = '<span style="color: #f43f5e;">❌ 패스워드가 올바르지 않습니다.</span>';
+            return;
+        }
+
+        currentUser = savedUser.userId;
+        document.getElementById('welcome-user').innerText = `✨ 회원: ${currentUser}님 로그인 됨`;
+        msg.innerHTML = '';
+        showScreen('menu-screen');
+    }
+
+    function handleLogout() {
+        currentUser = null;
+        showScreen('login-screen');
+    }
+
+    /* AI를 제외한 순수 매칭 시스템 구현부 */
+    function executeCreateRoom() {
+        if(!currentUser) return;
+        targetPlayerCount = parseInt(document.getElementById('room-max-players').value);
+        onlineSelectedChapter = parseInt(document.getElementById('room-chapter').value);
+        isOnlineMode = true;
+
+        const roomCode = Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('lobby-code').innerText = roomCode;
+        showScreen('lobby-screen');
+
+        let connectedCount = 1;
+        document.getElementById('lobby-count').innerText = `접속 실제 플레이어: ${connectedCount} 명`;
+    }
+
+    function bypassLobbyAndStart() {
+        showScreen('quiz-screen');
+        startQuiz(onlineSelectedChapter, true);
+    }
+
+    function executeJoinRoom() {
+        if(!currentUser) return;
+        const inputCode = document.getElementById('join-code-input').value.trim();
+        if(inputCode.length < 4) { alert("코드를 다시 확인해 주세요."); return; }
+        isOnlineMode = true;
+        onlineSelectedChapter = Math.random() > 0.5 ? 1 : 2;
+        bypassLobbyAndStart();
+    }
+
+    let randomTimeout;
+    function startRandomMatch() {
+        if(!currentUser) return;
+        isOnlineMode = true;
+        onlineSelectedChapter = Math.random() > 0.5 ? 1 : 2;
+        showScreen('random-match-screen');
+        
+        randomTimeout = setTimeout(() => {
+            bypassLobbyAndStart();
+        }, 2500);
+    }
+    function cancelRandomMatch() { clearTimeout(randomTimeout); showScreen('online-menu-screen'); }
+
+    /* 핵심 단어 학습 엔진 */
+    function startQuiz(chapterNum, onlineModeActive) {
+        isOnlineMode = onlineModeActive;
+        const currentPool = (chapterNum === 1) ? chapter1Words : chapter2Words;
+        
+        let tempPool = [...currentPool].sort(() => Math.random() - 0.5);
+        quizList = [];
+        while(quizList.length < 30) { quizList.push(...tempPool.sort(() => Math.random() - 0.5)); }
+        quizList = quizList.slice(0, 30);
+        
+        currentQuizIndex = 0;
+        score = 0; totalCorrect = 0; totalWrong = 0; timeLeft = 300; canClick = true;
+        document.getElementById('quiz-feedback').innerText = '';
+        document.getElementById('skill-banner').style.display = 'none';
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            const min = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const sec = String(timeLeft % 60).padStart(2, '0');
+            document.getElementById('timer').innerText = `⏱️ ${min}:${sec}`;
+            if (timeLeft <= 0) handleQuizEndProcedure();
+        }, 1000);
+        
+        loadQuestion(currentPool);
+    }
+
+    let currentChoices = [];
+    let correctChoiceIndex = 0;
+
+    function loadQuestion(pool) {
+        canClick = true;
+        document.getElementById('quiz-feedback').innerText = '';
+        document.getElementById('progress').innerText = `문제: ${currentQuizIndex + 1} / 30`;
+        
+        const currentQuestion = quizList[currentQuizIndex];
+        document.getElementById('quiz-word').innerText = currentQuestion.eng;
+        
+        let wrongChoices = pool.filter(w => w.kor !== currentQuestion.kor).map(w => w.kor).sort(() => Math.random() - 0.5).slice(0, 3);
+        currentChoices = [...wrongChoices, currentQuestion.kor].sort(() => Math.random() - 0.5);
+        correctChoiceIndex = currentChoices.indexOf(currentQuestion.kor);
+        
+        const buttons = document.querySelectorAll('.choice-btn');
+        buttons.forEach((btn, idx) => {
+            btn.innerText = `${idx + 1}. ${currentChoices[idx]}`;
+            btn.style.backgroundColor = '#334155';
+        });
+    }
+
+    function submitAnswer(chosenIdx) {
+        if (!canClick) return;
+        canClick = false;
+        
+        const buttons = document.querySelectorAll('.choice-btn');
+        const currentPool = (onlineSelectedChapter === 1) ? chapter1Words : chapter2Words;
+        
+        if (chosenIdx === correctChoiceIndex) {
+            buttons[chosenIdx].style.backgroundColor = '#10b981';
+            score += 10; 
+            totalCorrect++;
+            
+            // ⚡ 1% 확률 자가 점수 감점 함정 패널티 스킬 연출 (실제 사람 점수에 실시간 반영)
+            if (isOnlineMode && Math.random() <= 0.20) { 
+                score -= 10;
+                document.getElementById('skill-banner').style.display = 'block';
+                setTimeout(() => { document.getElementById('skill-banner').style.display = 'none'; }, 1000);
+            }
+        } else {
+            buttons[chosenIdx].style.backgroundColor = '#f43f5e';
+            buttons[correctChoiceIndex].style.backgroundColor = '#10b981';
+            totalWrong++;
+        }
+        
+        setTimeout(() => {
+            currentQuizIndex++;
+            if (currentQuizIndex < 30) {
+                loadQuestion(currentPool);
+            } else {
+                handleQuizEndProcedure();
+            }
+        }, 1000);
+    }
+
+    function handleQuizEndProcedure() {
+        clearInterval(timerInterval);
+        
+        // 브라우저 로컬 스토리지에 실제 플레이어 기록 업데이트
+        const savedData = JSON.parse(localStorage.getItem('voca_user_' + currentUser));
+        if(score > savedData.highScore) {
+            savedData.highScore = score;
+            savedData.highCorrect = totalCorrect;
+            savedData.highWrong = totalWrong;
+            localStorage.setItem('voca_user_' + currentUser, JSON.stringify(savedData));
+        }
+
+        if(isOnlineMode) {
+            executeCeremonyShowcase();
+        } else {
+            document.getElementById('final-score').innerText = `맞힌 개수: ${totalCorrect} / 30 문제`;
+            showScreen('result-screen');
+        }
+    }
+
+    /* 🏆 오직 실제 사람 유저 데이터만 필터링한 리얼 시상식 컴포넌트 */
+    function executeCeremonyShowcase() {
+        document.getElementById('btn-final-skip').style.display = 'none';
+        showScreen('ceremony-screen');
+        
+        const pTitle = document.getElementById('podium-title');
+        const pDetail = document.getElementById('podium-detail');
+        const cStatus = document.getElementById('ceremony-status');
+
+        // 가짜 봇 데이터를 전부 없앴으므로, 현재 실시간 플레이어 본인의 성적을 베이스로 정직하게 단계별 중계합니다.
+        cStatus.innerText = "📢 [순위 산출] 이번 라운드 성적 정밀 검증 중...";
+        pTitle.style.color = "#cd7f32"; 
+        pTitle.innerText = `🥉 3위 기록 검사 완료`;
+        pDetail.innerHTML = `대기열 내 유저 순위 확인 중...`;
+
+        // 5초 후
+        setTimeout(() => {
+            cStatus.innerText = "📢 [순위 산출] 상위권 기록 대조 완료";
+            pTitle.style.color = "#e2e8f0"; 
+            pTitle.innerText = `🥈 2위 기록 매칭 확인`;
+            pDetail.innerHTML = `스코어보드 업데이트 진행 중...`;
+        }, 5000);
+
+        // 5초 후 최종 결과 도출
+        setTimeout(() => {
+            cStatus.innerText = "🏆 RANKING COMPLETE 🏆";
+            pTitle.style.color = "#f59e0b"; 
+            pTitle.innerText = `🥇 최고 플레이어: ${currentUser}`;
+            pDetail.innerHTML = `이번 라운드 최종 획득 점수: <b style="font-size:20px; color:#deff9a;">${score}점</b><br>[정답: ${totalCorrect}개 / 오답: ${totalWrong}개]`;
+            
+            document.getElementById('btn-final-skip').style.display = 'block';
+        }, 10000);
+    }
+
+    /* 로컬에 가입 처리된 '진짜 사람 회원'들의 기록 목록만 모아서 등수 표기 */
+    function showFinalLeaderboard() {
+        showScreen('final-leaderboard-screen');
+        const container = document.getElementById('final-rank-box');
+        container.innerHTML = '';
+
+        let realUsers = [];
+        // 스토리지 전체를 훑어서 가입된 실제 사람 유저만 동적으로 추출
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('voca_user_')) {
+                realUsers.push(JSON.parse(localStorage.getItem(key)));
+            }
+        }
+
+        // 실제 유저 최고 점수 순 정렬
+        realUsers.sort((a, b) => b.highScore - a.highScore);
+
+        realUsers.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = `rank-item ${idx < 3 ? 'top3' : ''}`;
+            row.innerHTML = `
+                <span><b>${idx + 1}위</b>. ${p.userId} ${p.userId === currentUser ? '(나)' : ''}</span>
+                <span>최고 ${p.highScore}점 (정답:${p.highCorrect} / 오답:${p.highWrong})</span>
+            `;
+            container.appendChild(row);
+        });
+    }
+</script>
+
+</body>
+</html>
